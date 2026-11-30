@@ -308,7 +308,11 @@ def verify_theorem_41() -> Dict[str, Any]:
         bsc_rows.append(st)
 
     bec_st = bdmc_polar_stats(np.array([0.5, 0.5]), np.array([0.0, 1.0]))
-    mix_st = bdmc_polar_stats(np.array([0.2, 0.5, 0.3]), np.array([0.0, 0.8, 1.0]))
+    # Valid 5-output symmetric BMS mixture (E[Theta] = 0, exact stochastic row sums = 1)
+    mix_st = bdmc_polar_stats(
+        np.array([0.2, 0.25, 0.25, 0.15, 0.15]),
+        np.array([0.0, 0.8, -0.8, 1.0, -1.0]),
+    )
 
     assert max_id_err < 1e-13
     assert violations == 0

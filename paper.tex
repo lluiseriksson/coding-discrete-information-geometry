@@ -47,7 +47,7 @@ Finite-blocklength coding theory and discrete information theory rely on four fo
 
 We establish four self-contained, non-asymptotic theorems that close concrete gaps across these four pillars:
 \begin{enumerate}
-  \item \textbf{Euler-integral Hamming ball sandwich (Theorem~\ref{thm:hamming}).} Expressing the ball-to-shell ratio $V_q(n,t)/T_t$ as an exact Laplace--Beta integral and exploiting strict concavity of $y \mapsto t\ln\bigl(1 + \frac{1-e^{-y}}{q-1}\bigr)$ yields a closed-form lower bound paired with a second-order truncated-geometric upper bound, pinching $V_q(n,t)$ to within $0.001\%$--$0.67\%$ across $n \in [500, 1000]$ and improving the entropy Gilbert--Varshamov lower bound by $\Theta(\sqrt{n})$ ($12.45\times$--$30.52\times$).
+  \item \textbf{Euler-integral Hamming ball sandwich (Theorem~\ref{thm:hamming}).} Expressing the ball-to-shell ratio $V_q(n,t)/T_t$ as an exact Laplace--Beta integral and exploiting strict concavity of $y \mapsto t\ln\bigl(1 + \frac{1-e^{-y}}{q-1}\bigr)$ yields a closed-form lower bound paired with a second-order truncated-geometric upper bound, pinching $V_q(n,t)$ to within $0.001\%$--$0.67\%$ across the benchmarked $n \in [500, 1000]$ configurations and improving the entropy Gilbert--Varshamov lower bound by $\Theta(\sqrt{n})$ ($12.45\times$--$30.52\times$).
   \item \textbf{Discretely-convex integer-rounded $q$-ary Johnson--Plotkin ceiling (Theorem~\ref{thm:johnson}).} Retaining integer-rounding deficits within both the nonzero-symbol partition ($q-1$ symbols) and the column-weight partition ($n$ coordinates) reduces the double-counting minimization to a strictly discretely convex function $f_q(m)$ on $\mathbb{Z}_{\ge 0}$, whose exact balanced-partition minimum strictly sharpens continuous $q$-ary Johnson and Plotkin ceilings on over half of scanned constant-weight regimes and nearly $40\%$ of unconstrained $q$-ary Plotkin regimes.
   \item \textbf{Polar-split variance identity and Le Cam Bhattacharyya ceiling (Theorem~\ref{thm:polar}).} Expanding the symmetric mutual information $I(W)$ and $I(W^-)$ in the likelihood-bias moments $\mu_k = \mathbb{E}[\Theta^{2k}]$ weighted by the probability law $w_k = [2k(2k-1)\ln 2]^{-1}$ yields the exact identity $I(W^+) - I(W^-) = 2I(W)(1-I(W)) - 2\Var_w(\mu_K)$, immediately certifying BEC extremality, an explicit Le Cam polarization lower bound, and the minus-channel Bhattacharyya ceiling $Z(W^-) \le \sqrt{1 - \Delta_{\mathrm{LC}}(W)^2}$ that is exact on every $\mathrm{BSC}(p)$ and beats Ar{\i}kan's $2Z-Z^2$ by up to $\sqrt{2}\times$.
   \item \textbf{$k$-stage heavy-prefix Huffman redundancy sandwich (Theorem~\ref{thm:huffman}).} Extending Gallager's single-symbol peeling ($p_1 \ge 1/2$) inductively to any maximal heavy prefix ($p_j \ge \sum_{i=j+1}^m p_i$ for $1 \le j \le k$) produces an exact two-sided redundancy enclosure that collapses to exact equality on super-dyadic sources and tightens Gallager's $p_1 \ge 1/2$ bound by $15.0\times$--$49.5\times$ on heavy-prefix mixtures.
@@ -139,9 +139,9 @@ Multiplying by the upper bound in~\eqref{eq:ratio_sandwich} proves~\eqref{eq:vol
 \section{Discretely-Convex Integer-Rounded $q$-ary Johnson--Plotkin Ceilings}
 \label{sec:johnson}
 
-Let $A_q(n,d,w)$ denote the maximum cardinality of a $q$-ary constant-weight code of length $n$, minimum Hamming distance $d$, and constant Hamming weight $w \in \{1,\dots,n\}$ over $\{0,1,\dots,q-1\}^n$. The classical continuous $q$-ary Johnson bound~\cite{Johnson1962,Svanstrom1999} (see also~\cite{AgrellVardyZeger2000} for the binary case $q=2$) states that whenever $nd - 2nw + \frac{q}{q-1}w^2 > 0$,
+Let $A_q(n,d,w)$ denote the maximum cardinality of a $q$-ary constant-weight code of length $n$, minimum Hamming distance $d$, and constant Hamming weight $w \in \{1,\dots,n\}$ over $\{0,1,\dots,q-1\}^n$. The classical continuous $q$-ary Johnson bound~\cite{Johnson1962,OstergardSvanstrom2002} (see also~\cite{AgrellVardyZeger2000} for the binary case $q=2$) states that whenever $nd - 2nw + \frac{q}{q-1}w^2 > 0$,
 \begin{equation}
-  A_q(n,d,w) \le \left\lfloor \frac{nd}{nd - 2nw + \frac{q}{q-1}w^2} \right\rfloor.
+  A_q(n,d,w) \le M_{\mathrm{cont}} := \left\lfloor \frac{nd}{nd - 2nw + \frac{q}{q-1}w^2} \right\rfloor.
   \label{eq:cont_johnson}
 \end{equation}
 This relaxation applies Cauchy--Schwarz continuously across both the $q-1$ nonzero symbols in each column and the $n$ coordinates. Retaining exact integer-rounding deficits in both layers yields a strictly sharper discrete-convexity bound.
@@ -303,7 +303,7 @@ We first prove by induction on $k \in \{0, \dots, m-1\}$ (allowing the degenerat
 \[
   L^*(p) = p_1\cdot 1 + S_2\bigl(1 + L^*(p^{(2)})\bigr) = S_1 + S_2 L^*(p^{(2)}).
 \]
-By the chain rule of Shannon entropy, $H(p) = h_2(p_1) + S_2 H(p^{(2)})$, so $R(p) = S_1[1 - h_2(p_1/S_1)] + S_2 R(p^{(2)})$. Because the normalized tail $p^{(2)}$ satisfies $p^{(2)}_j = p_j / S_2 \ge S_{j+1}/S_2$ for $j = 2, \dots, k$, applying the induction hypothesis $k-1$ more times establishes~\eqref{eq:huff_decomp}.
+By the chain rule of Shannon entropy, $H(p) = h_2(p_1) + S_2 H(p^{(2)})$, so $R(p) = S_1[1 - h_2(p_1/S_1)] + S_2 R(p^{(2)})$. Because the normalized tail $p^{(2)} = (p_2/S_2, \dots, p_m/S_2)$ satisfies its analogous heavy-prefix condition for the remaining $k-1$ steps, applying the induction hypothesis $k-1$ more times establishes~\eqref{eq:huff_decomp}. (Note also that since $p_{m-1} \ge p_m = S_m$ holds automatically, if $k \ge m-2$ then $k = m-1$.)
 
 For~\emph{Part (b)}, if $k = m-1$ then $p^{(m)} = (1)$ has $R(p^{(m)}) = 0$, giving $R(p) = B_{m-1}(p)$ identically. If $k \le m-2$, then $0 \le R(p^{(k+1)}) \le p^{(k+1)}_1 + \sigma_0 = \frac{p_{k+1}}{S_{k+1}} + \sigma_0$ by Shannon's source coding theorem and Gallager's theorem~\cite{Gallager1978}; multiplying by $S_{k+1}$ and adding $B_k(p)$ gives~\eqref{eq:huff_sandwich}. For a truncated geometric distribution $p_j = c r^{j-1}$ ($1 \le j \le m$) with $0 < r \le 1/2$, we have $S_{j+1} = c r^j \frac{1-r^{m-j}}{1-r} < c r^j \frac{1}{1-r} \le c r^{j-1} = p_j$ for every $1 \le j \le m-1$, hence $k = m-1$.
 \end{proof}
@@ -354,8 +354,8 @@ Thm.~\ref{thm:huffman} (Mixed Heavy-Prefix) & $k=3$ heavy prefix $+$ uniform-$9$
 Key verification diagnostics confirm all analytical claims:
 \begin{itemize}
   \item \textbf{Theorem~\ref{thm:hamming}:} Zero violations across all $q \in \{2,3,4,5\}$, $6 \le n \le 44$, and $1 \le t < \frac{q-1}{q}n$. At $(q,n,t) = (2,500,100)$, $V_2(500,100)/T_{100} = 1.330418$ lies inside $[1.330370, 1.330856]$ (width $0.0365\%$), giving $16.85\times$ volume reduction and an identical $16.85\times$ GV code-size gain; at $(q,n,t) = (4,1000,250)$, $V_4(1000,250)/T_{250} = 1.124720$ lies inside $[1.124719, 1.124730]$ (width $0.0010\%$), giving $30.52\times$ volume reduction / GV gain.
-  \item \textbf{Theorem~\ref{thm:johnson}:} Strict discrete convexity $\Delta^2 f_q(m) \ge 2(q-1)$ holds across all $q \in [2,12], m \in [1,199]$. Across all $1{,}032$ constant-weight parameter tuples in $q \in \{2,3,4,5\}$, $4 \le n \le 14$, $2 \le w \le n$, $2 \le d \le \min(2w, n)$ satisfying $2 \le c_{\mathrm{cont}} \le 100$,~\eqref{eq:disc_johnson} strictly improves~\eqref{eq:cont_johnson} on $526$ tuples ($51.0\%$), including weight-$7$ ($A_5(14,12,7): 5 \to 2$), weight-$5$ ($A_5(14,9,5): 7 \to 4$), and weight-$2$ ($A_5(13,4,2): 10 \to 6$, matching $\lfloor 13/2\rfloor = 6$ exactly). Across all $303$ unconstrained $q$-ary Plotkin tuples in $q \in \{3,4,5,7\}$, $4 \le n \le 24$, $1 \le d \le n$ with $qd > (q-1)n$ and $2 \le c_{\mathrm{cont}} \le 100$,~\eqref{eq:disc_plotkin} strictly improves continuous Plotkin on $118$ tuples ($38.9\%$).
-  \item \textbf{Theorem~\ref{thm:polar}:} Across $500$ random B-DMCs ($|\mathcal{Y}| \in [2,12]$),~\eqref{eq:polar_var_id} holds to machine precision ($< 10^{-13}$) with $0$ violations of~\eqref{eq:polar_lb}--\eqref{eq:lecam_zminus}. On $\mathrm{BEC}(0.5)$, $\Var_w(\mu_K) = 0$ identically; on a mixed three-output channel ($m = (0.2, 0.5, 0.3)$, $\theta = (0, 0.8, 1)$), $I(W) = 0.5655$, $\Delta_{\mathrm{LC}} = 0.6200$, $I(W^+) - I(W^-) = 0.4724$ lies strictly inside $[0.4298, 0.4914]$.
+  \item \textbf{Theorem~\ref{thm:johnson}:} Strict discrete convexity $\Delta^2 f_q(m) \ge 2(q-1)$ holds across all $q \in [2,12], m \in [1,199]$. Across all $1{,}032$ constant-weight parameter tuples in $q \in \{2,3,4,5\}$, $4 \le n \le 14$, $2 \le w \le n$, $2 \le d \le \min(2w, n)$ satisfying $2 \le M_{\mathrm{cont}} \le 100$,~\eqref{eq:disc_johnson} strictly improves~\eqref{eq:cont_johnson} on $526$ tuples ($51.0\%$), including weight-$7$ ($A_5(14,12,7): 5 \to 2$), weight-$5$ ($A_5(14,9,5): 7 \to 4$), and weight-$2$ ($A_5(13,4,2): 10 \to 6$, matching $\lfloor 13/2\rfloor = 6$ exactly). Across all $303$ unconstrained $q$-ary Plotkin tuples in $q \in \{3,4,5,7\}$, $4 \le n \le 24$, $1 \le d \le n$ with $qd > (q-1)n$ and $2 \le M_{\mathrm{cont}} \le 100$,~\eqref{eq:disc_plotkin} strictly improves continuous Plotkin on $118$ tuples ($38.9\%$).
+  \item \textbf{Theorem~\ref{thm:polar}:} Across $500$ random B-DMCs ($|\mathcal{Y}| \in [2,12]$),~\eqref{eq:polar_var_id} holds to machine precision ($< 10^{-13}$) with $0$ violations of~\eqref{eq:polar_lb}--\eqref{eq:lecam_zminus}. On $\mathrm{BEC}(0.5)$, $\Var_w(\mu_K) = 0$ identically; on a valid five-output symmetric BMS mixture ($m = (0.2, 0.25, 0.25, 0.15, 0.15)$, $\theta = (0, 0.8, -0.8, 1, -1)$, so $\mathbb{E}[\Theta] = 0$), $I(W) = 0.5655$, $\Delta_{\mathrm{LC}} = 0.6200$, $I(W^+) - I(W^-) = 0.4724$ lies strictly inside $[0.4298, 0.4914]$.
   \item \textbf{Theorem~\ref{thm:huffman}:} Zero violations across $2{,}000$ random distributions (Dirichlet, geometric, and heavy-prefix mixtures). On truncated $\mathrm{Geom}(0.45)$ ($m=10$, $k=9$), $R_{\mathrm{lb}} = R_{\mathrm{exact}} = R_{\mathrm{ub}} = 0.01373$ ($33.29\times$ tighter than Gallager's $0.45709$). On the $k=3$ mixture with heavy prefix $(0.55, 0.25, 0.11)$ and $9$ uniform tail symbols of mass $0.01$ each ($m=12$), $R_{\mathrm{exact}} = 0.01739 \in [0.01269, 0.03043]$ ($15.02\times$ tighter than Gallager's $0.45723$). On the $k=5$ mixture with heavy prefix $(0.52, 0.26, 0.12, 0.055, 0.025)$ and $10$ uniform tail symbols of total mass $0.02$ ($m=15$), we obtain $R_{\mathrm{exact}} = 0.00756 \in [0.00600, 0.00972]$ ($49.50\times$ tighter than Gallager's $0.48115$).
 \end{itemize}
 
@@ -379,7 +379,7 @@ The complete verification suite (comprising \texttt{coding\_info\_suite.py}, \te
 E.~Agrell, A.~Vardy, and K.~Zeger, ``Upper bounds for constant-weight codes,'' \emph{IEEE Transactions on Information Theory}, vol.~46, no.~7, pp.~2373--2395, 2000.
 
 \bibitem{AlsanTelatar2014}
-M.~Alsan and E.~Telatar, ``A simple proof of polarization and polarization for non-stationary channels,'' in \emph{Proceedings of the IEEE International Symposium on Information Theory (ISIT)}, pp.~301--305, 2014.
+M.~Alsan and E.~Telatar, ``A simple proof of polarization and polarization for non-stationary memoryless channels,'' in \emph{Proceedings of the IEEE International Symposium on Information Theory (ISIT)}, pp.~301--305, 2014.
 
 \bibitem{Arikan2009}
 E.~Ar{\i}kan, ``Channel polarization: A method for constructing capacity-achieving codes for symmetric binary-input memoryless channels,'' \emph{IEEE Transactions on Information Theory}, vol.~55, no.~7, pp.~3051--3073, 2009.
@@ -396,6 +396,9 @@ S.~M.~Johnson, ``A new upper bound for error-correcting codes,'' \emph{IRE Trans
 \bibitem{MacWilliamsSloane1977}
 F.~J.~MacWilliams and N.~J.~A.~Sloane, \emph{The Theory of Error-Correcting Codes}, North-Holland, Amsterdam, 1977.
 
+\bibitem{OstergardSvanstrom2002}
+P.~R.~J.~\"Osterg\aa{}rd and M.~Svanstr\"om, ``Ternary constant weight codes,'' \emph{The Electronic Journal of Combinatorics}, vol.~9, no.~1, \#R41, 2002.
+
 \bibitem{Plotkin1960}
 M.~Plotkin, ``Binary codes with specified minimum distance,'' \emph{IRE Transactions on Information Theory}, vol.~6, no.~4, pp.~445--450, 1960.
 
@@ -404,9 +407,6 @@ H.~Robbins, ``A remark on Stirling's formula,'' \emph{The American Mathematical 
 
 \bibitem{Roth2006}
 R.~M.~Roth, \emph{Introduction to Coding Theory}, Cambridge University Press, Cambridge, 2006.
-
-\bibitem{Svanstrom1999}
-M.~Svanstr\"om, ``A lower bound for ternary constant-weight codes,'' \emph{IEEE Transactions on Information Theory}, vol.~45, no.~2, pp.~704--706, 1999 (see also M.~Svanstr\"om, P.~R.~J.~\"Osterg\aa{}rd, and G.~T.~Bogdanova, ``Bounds and constructions for ternary constant-composition codes,'' \emph{IEEE Trans.\ Inform.\ Theory}, vol.~48, no.~1, pp.~101--111, 2002).
 
 \end{thebibliography}
 
