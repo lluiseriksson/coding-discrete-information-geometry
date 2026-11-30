@@ -1,0 +1,409 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Var}{Var}
+
+\title{\textbf{Euler-Integral Hamming Ball Enclosures, Discretely-Convex Johnson--Plotkin Ceilings, Polar-Split Variance Identities, and Heavy-Prefix Huffman Sandwiches}}
+
+\author{Lluis Eriksson\\
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science}}
+
+\date{November 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Non-asymptotic bounds in coding theory and discrete information theory frequently suffer avoidable finite-blocklength slack due to asymptotic entropy relaxations, continuous relaxation of integer column counts, channel-independent polarization envelopes, or single-symbol source-coding ceilings. We establish four sharp, self-contained, non-asymptotic theorems addressing each bottleneck.
+First, via an exact Euler Beta-integral representation of the $q$-ary Hamming ball ratio $V_q(n,t)/\bigl[\binom{n}{t}(q-1)^t\bigr] = (n-t)\int_0^\infty e^{-(n-t)y}\bigl(1 + \frac{1-e^{-y}}{q-1}\bigr)^t dy$ coupled with strict concavity of the log-integrand, we prove a closed-form two-sided volume sandwich pinching $V_2(500,100)/T_{100}$ within relative width $0.037\%$ ($[1.3304, 1.3309]$) and tightening the entropy Gilbert--Varshamov code-size floor $q^{n(1-H_q(\theta))}$ by a full $\Theta(\sqrt{n})$ factor ($16.85\times$ at $q=2, n=500, t=100$; $30.52\times$ at $q=4, n=1000, t=250$).
+Second, for $q$-ary constant-weight codes $A_q(n,d,w)$ and unconstrained codes $A_q(n,d)$, we prove that the integer-rounded column-balance penalty $f_q(m) = qm^2 + (m\bmod (q-1))\bigl(q-1-(m\bmod (q-1))\bigr)$ is strictly discretely convex on $\mathbb{Z}_{\ge 0}$, yielding an exact balanced-partition Johnson--Plotkin ceiling that strictly eliminates code sizes permitted by the continuous $q$-ary Johnson bound on $526/1032$ ($51.0\%$) of scanned constant-weight tuples (e.g., tightening $A_5(14,12,7)$ from $5$ to $2$ and $A_5(14,9,5)$ from $7$ to $4$) and on $118/303$ ($38.9\%$) of scanned $q$-ary Plotkin tuples (e.g., $A_7(14,13)$ from $13$ to $10$).
+Third, for any binary-input discrete memoryless channel $W$ under Ar{\i}kan's polar transform $(W^-, W^+)$, we derive the exact polarization-split variance identity $I(W^+) - I(W^-) = 2I(W)(1-I(W)) - 2\Var_w(\mu_K)$ with probability weights $w_k = [2k(2k-1)\ln 2]^{-1}$ and likelihood-bias moments $\mu_k = \mathbb{E}[\Theta^{2k}]$, yielding a two-line proof of BEC extremality ($\Var_w=0$), a sharp Le Cam polarization floor $I(W^+) - I(W^-) \ge 2(1-\Delta_{\mathrm{LC}}(W))I(W)$, and the minus-channel Bhattacharyya ceiling $Z(W^-) \le \sqrt{1 - \Delta_{\mathrm{LC}}(W)^2}$ (attained with equality on every $\mathrm{BSC}(p)$ and strictly beating Ar{\i}kan's $2Z-Z^2$ by up to $\sqrt{2}\times$).
+Fourth, for optimal binary Huffman codes on sources with a $k$-stage heavy prefix ($p_j \ge \sum_{i>j} p_i$ for $1 \le j \le k$), recursive peeling yields an exact two-sided redundancy sandwich tightening Gallager's classical $p_1 \ge 1/2$ ceiling by $15.0\times$--$49.5\times$ on heavy-prefix mixtures and collapsing to zero width (exact redundancy) on super-dyadic tails.
+All theorems and benchmarks are verified deterministically in an open-source MIT software suite.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Hamming ball volume; Gilbert--Varshamov bound; Johnson bound; Plotkin bound; discrete convexity; polar codes; Le Cam discrimination; Huffman redundancy.
+
+\section{Introduction}
+\label{sec:intro}
+
+Finite-blocklength coding theory and discrete information theory rely on four foundational inequalities: the entropy bound $V_q(n,t) \le q^{n H_q(t/n)}$ underlying the Gilbert--Varshamov and Hamming bounds~\cite{MacWilliamsSloane1977,Roth2006}, the Plotkin and Johnson double-counting ceilings for unconstrained and constant-weight codes~\cite{Plotkin1960,Johnson1962,AgrellVardyZeger2000}, Ar{\i}kan's polar channel-splitting inequalities for binary-input discrete memoryless channels (B-DMCs)~\cite{Arikan2009,AlsanTelatar2014}, and Gallager's redundancy bounds for binary Huffman source codes~\cite{Gallager1978,CapocelliDeSantis1989}. While each classical inequality captures the right qualitative behavior, exact finite-scale analyses often reveal substantial structural slack.
+
+We establish four self-contained, non-asymptotic theorems that close concrete gaps across these four pillars:
+\begin{enumerate}
+  \item \textbf{Euler-integral Hamming ball sandwich (Theorem~\ref{thm:hamming}).} Expressing the ball-to-shell ratio $V_q(n,t)/T_t$ as an exact Laplace--Beta integral and exploiting strict concavity of $y \mapsto t\ln\bigl(1 + \frac{1-e^{-y}}{q-1}\bigr)$ yields a closed-form lower bound paired with a second-order truncated-geometric upper bound, pinching $V_q(n,t)$ to within $0.001\%$--$0.67\%$ across $n \in [500, 1000]$ and improving the entropy Gilbert--Varshamov lower bound by $\Theta(\sqrt{n})$ ($12.45\times$--$30.52\times$).
+  \item \textbf{Discretely-convex integer-rounded $q$-ary Johnson--Plotkin ceiling (Theorem~\ref{thm:johnson}).} Retaining integer-rounding deficits within both the nonzero-symbol partition ($q-1$ symbols) and the column-weight partition ($n$ coordinates) reduces the double-counting minimization to a strictly discretely convex function $f_q(m)$ on $\mathbb{Z}_{\ge 0}$, whose exact balanced-partition minimum strictly sharpens continuous $q$-ary Johnson and Plotkin ceilings on over half of scanned constant-weight regimes and nearly $40\%$ of unconstrained $q$-ary Plotkin regimes.
+  \item \textbf{Polar-split variance identity and Le Cam Bhattacharyya ceiling (Theorem~\ref{thm:polar}).} Expanding the symmetric mutual information $I(W)$ and $I(W^-)$ in the likelihood-bias moments $\mu_k = \mathbb{E}[\Theta^{2k}]$ weighted by the probability law $w_k = [2k(2k-1)\ln 2]^{-1}$ yields the exact identity $I(W^+) - I(W^-) = 2I(W)(1-I(W)) - 2\Var_w(\mu_K)$, immediately certifying BEC extremality, an explicit Le Cam polarization lower bound, and the minus-channel Bhattacharyya ceiling $Z(W^-) \le \sqrt{1 - \Delta_{\mathrm{LC}}(W)^2}$ that is exact on every $\mathrm{BSC}(p)$ and beats Ar{\i}kan's $2Z-Z^2$ by up to $\sqrt{2}\times$.
+  \item \textbf{$k$-stage heavy-prefix Huffman redundancy sandwich (Theorem~\ref{thm:huffman}).} Extending Gallager's single-symbol peeling ($p_1 \ge 1/2$) inductively to any maximal heavy prefix ($p_j \ge \sum_{i=j+1}^m p_i$ for $1 \le j \le k$) produces an exact two-sided redundancy enclosure that collapses to exact equality on super-dyadic sources and tightens Gallager's $p_1 \ge 1/2$ bound by $15.0\times$--$49.5\times$ on heavy-prefix mixtures.
+\end{enumerate}
+
+Sections~\ref{sec:hamming}--\ref{sec:huffman} prove Theorems~\ref{thm:hamming}--\ref{thm:huffman}; Section~\ref{sec:experiments} presents deterministic verification benchmarks and Table~\ref{tab:summary}; Section~\ref{sec:scope} outlines scope, crossover regimes, and open questions.
+
+\section{Euler-Integral Hamming Ball Enclosures and Sharpened Gilbert--Varshamov Floors}
+\label{sec:hamming}
+
+For alphabet size $q \ge 2$, block length $n \ge 2$, and radius $1 \le t < \frac{q-1}{q}n$, let $T_k := \binom{n}{k}(q-1)^k$ denote the volume of the $q$-ary Hamming sphere of radius $k$, let $V_q(n,t) := \sum_{k=0}^t T_k$ denote the Hamming ball volume, and let $H_q(\theta) := \theta\log_q(q-1) - \theta\log_q\theta - (1-\theta)\log_q(1-\theta)$ denote the $q$-ary entropy function at $\theta := t/n \in (0, \frac{q-1}{q})$. Define the boundary ratios
+\begin{equation}
+  \lambda := \frac{t}{(q-1)(n-t)} \in (0,1), \qquad
+  r_0 := \frac{t}{(q-1)(n-t+1)}, \qquad
+  r_1 := \frac{t-1}{(q-1)(n-t+2)},
+\end{equation}
+together with the Laplace decay exponent $\alpha := (n-t) - \frac{t}{q-1} = (n-t)(1-\lambda) > 0$.
+
+\begin{theorem}[Sharp Two-Sided Hamming Ball Volume Sandwich and Non-Asymptotic GV/Hamming Bounds]
+\label{thm:hamming}
+Let $q \ge 2$, $n \ge 2$, and $1 \le t < \frac{q-1}{q}n$ with $\theta = t/n$.
+\begin{enumerate}
+  \item[(a)] \textbf{Exact Euler-integral representation.} The ball-to-shell ratio admits the exact integral identity
+  \begin{equation}
+    \frac{V_q(n,t)}{T_t} = (n-t)\int_0^1 (1-u)^{n-t-1}\left(1 + \frac{u}{q-1}\right)^t du
+    = (n-t)\int_0^\infty e^{-(n-t)y}\left(1 + \frac{1-e^{-y}}{q-1}\right)^t dy.
+    \label{eq:euler_id}
+  \end{equation}
+  \item[(b)] \textbf{Two-sided ratio sandwich.} The ball-to-shell ratio satisfies
+  \begin{equation}
+    \max\!\left(1 + r_0,\;\; \frac{1}{1-\lambda}\left(1 - \frac{tq}{(q-1)^2\alpha^2}\right)\right)
+    \le \frac{V_q(n,t)}{T_t}
+    \le 1 + r_0\,\frac{1 - r_1^t}{1 - r_1}
+    < \frac{1}{1-\lambda},
+    \label{eq:ratio_sandwich}
+  \end{equation}
+  where the second inequality is an equality for $t \in \{1, 2\}$ and strict for all $t \ge 3$.
+  \item[(c)] \textbf{Sharpened Gilbert--Varshamov and Hamming bounds.} Combining~\eqref{eq:ratio_sandwich} with Robbins' exact factorial bound yields the explicit non-asymptotic volume ceiling
+  \begin{equation}
+    V_q(n,t) < \frac{1}{\sqrt{2\pi n\theta(1-\theta)}}\left(1 + r_0\,\frac{1 - r_1^t}{1 - r_1}\right) q^{n H_q(\theta)}.
+    \label{eq:vol_ceiling}
+  \end{equation}
+  Consequently, for $2 \le d \le \lfloor\frac{q-1}{q}n\rfloor$ with $\theta' = (d-1)/n$ and $r_0', r_1'$ evaluated at $t = d-1$, the maximum $q$-ary code size $A_q(n,d)$ satisfies
+  \begin{equation}
+    A_q(n,d) \ge \frac{q^n}{V_q(n,d-1)}
+    > \frac{\sqrt{2\pi n\theta'(1-\theta')}}{1 + r_0'\frac{1-(r_1')^{d-1}}{1-r_1'}}\,q^{n(1 - H_q(\theta'))},
+    \label{eq:gv_sharp}
+  \end{equation}
+  improving the textbook entropy Gilbert--Varshamov bound $q^{n(1-H_q(\theta'))}$ by a factor $\Theta(\sqrt{n})$, while the sphere-packing ceiling $A_q(n, 2t+1) \le q^n / V_q(n,t)$ improves the single-shell bound $q^n/T_t$ by the factor on the left of~\eqref{eq:ratio_sandwich}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} For every $j \in \{0, \dots, t\}$, the Beta integral identity $B(j+1, n-t) = \frac{j!(n-t-1)!}{(n-t+j)!}$ gives
+\begin{align*}
+  \frac{T_{t-j}}{T_t} &= \frac{t!(n-t)!}{(t-j)!(n-t+j)!(q-1)^j}
+  = (n-t)\binom{t}{j}\frac{j!(n-t-1)!}{(n-t+j)!(q-1)^j} \\
+  &= (n-t)\binom{t}{j}\int_0^1 \left(\frac{u}{q-1}\right)^j (1-u)^{n-t-1}\,du.
+\end{align*}
+Summing over $j = 0, \dots, t$ and applying the binomial theorem yields the first equality in~\eqref{eq:euler_id}. Substituting $1 - u = e^{-y}$ ($u = 1 - e^{-y}$, $du = e^{-y}dy$) gives the second equality.
+
+\emph{Part (b).} For the upper bound, write $V_q(n,t)/T_t = 1 + \sum_{j=1}^t \prod_{i=0}^{j-1} r_i$, where $r_i := \frac{t-i}{(q-1)(n-t+1+i)}$ is strictly decreasing in $i \in \{0,\dots,t-1\}$. Thus for all $j \ge 1$, $\prod_{i=0}^{j-1} r_i \le r_0 r_1^{j-1}$ (with equality for $j \in \{1, 2\}$ and strict inequality for $j \ge 3$), summing to $1 + r_0\frac{1-r_1^t}{1-r_1}$. Since $r_1 < r_0 < \lambda < 1$, we also have $1 + r_0\frac{1-r_1^t}{1-r_1} < 1 + \frac{\lambda}{1-\lambda} = \frac{1}{1-\lambda}$.
+
+For the lower bound, $V_q(n,t)/T_t \ge 1 + r_0$ is trivial from the $j \in \{0,1\}$ terms. To establish the second lower bound, define $\phi(y) := t\ln\bigl(1 + \frac{1-e^{-y}}{q-1}\bigr)$ on $[0,\infty)$. Direct differentiation gives
+\[
+  \phi'(y) = \frac{t e^{-y}}{q - e^{-y}}, \qquad
+  \phi''(y) = -\frac{t q e^{-y}}{(q - e^{-y})^2} < 0.
+\]
+Setting $x := e^{-y} \in (0, 1]$, we have $\frac{d}{dx}\frac{x}{(q-x)^2} = \frac{q+x}{(q-x)^3} > 0$, so $|\phi''(y)|$ is strictly decreasing on $[0,\infty)$ and attains its maximum at $y = 0$: $-\phi''(y) \le \frac{tq}{(q-1)^2}$ for all $y \ge 0$. Taylor's theorem at $y=0$ therefore gives $\phi(y) \ge \phi'(0)y - \frac{tq}{2(q-1)^2}y^2 = \frac{t}{q-1}y - cy^2$ with $c := \frac{tq}{2(q-1)^2}$. Using $e^{-cy^2} \ge 1 - cy^2$ inside~\eqref{eq:euler_id} yields
+\begin{align*}
+  \frac{V_q(n,t)}{T_t} &= (n-t)\int_0^\infty e^{-(n-t)y + \phi(y)}\,dy
+  \ge (n-t)\int_0^\infty e^{-\alpha y}(1 - cy^2)\,dy \\
+  &= \frac{n-t}{\alpha}\left(1 - \frac{2c}{\alpha^2}\right)
+  = \frac{1}{1-\lambda}\left(1 - \frac{tq}{(q-1)^2\alpha^2}\right).
+\end{align*}
+
+\emph{Part (c).} By Robbins' sharp Stirling bounds~\cite{Robbins1955}, for every integer $m \ge 1$,
+\[
+  \sqrt{2\pi m}(m/e)^m e^{1/(12m+1)} < m! < \sqrt{2\pi m}(m/e)^m e^{1/(12m)}.
+\]
+For $1 \le t \le n-1$, since $12t+1 < 12n$ and $12(n-t)+1 < 12n$, we have $\frac{1}{12n} - \frac{1}{12t+1} - \frac{1}{12(n-t)+1} < 0$, and therefore
+\[
+  T_t = \binom{n}{t}(q-1)^t < \frac{1}{\sqrt{2\pi n\theta(1-\theta)}}\,\theta^{-t}(1-\theta)^{-(n-t)}(q-1)^t
+  = \frac{1}{\sqrt{2\pi n\theta(1-\theta)}}\,q^{n H_q(\theta)}.
+\]
+Multiplying by the upper bound in~\eqref{eq:ratio_sandwich} proves~\eqref{eq:vol_ceiling}, and substituting into the classical Gilbert--Varshamov inequality $A_q(n,d) \ge q^n/V_q(n,d-1)$ yields~\eqref{eq:gv_sharp}.
+\end{proof}
+
+\section{Discretely-Convex Integer-Rounded $q$-ary Johnson--Plotkin Ceilings}
+\label{sec:johnson}
+
+Let $A_q(n,d,w)$ denote the maximum cardinality of a $q$-ary constant-weight code of length $n$, minimum Hamming distance $d$, and constant Hamming weight $w \in \{1,\dots,n\}$ over $\{0,1,\dots,q-1\}^n$. The classical continuous $q$-ary Johnson bound~\cite{Johnson1962,AgrellVardyZeger2000} states that whenever $nd - 2nw + \frac{q}{q-1}w^2 > 0$,
+\begin{equation}
+  A_q(n,d,w) \le \left\lfloor \frac{nd}{nd - 2nw + \frac{q}{q-1}w^2} \right\rfloor.
+  \label{eq:cont_johnson}
+\end{equation}
+This relaxation applies Cauchy--Schwarz continuously across both the $q-1$ nonzero symbols in each column and the $n$ coordinates. Retaining exact integer-rounding deficits in both layers yields a strictly sharper discrete-convexity bound.
+
+\begin{theorem}[Discretely-Convex Integer-Rounded $q$-ary Johnson--Plotkin Ceilings]
+\label{thm:johnson}
+For $q \ge 2$ and $m \in \mathbb{Z}_{\ge 0}$, define the integer-rounded column-balance energy
+\begin{equation}
+  f_q(m) := q m^2 + r(m)\bigl(q - 1 - r(m)\bigr), \qquad r(m) := m \bmod (q-1) \in \{0, \dots, q-2\}.
+  \label{eq:fq_def}
+\end{equation}
+\begin{enumerate}
+  \item[(a)] \textbf{Strict discrete convexity.} For every $q \ge 2$ and every integer $m \ge 1$, the second finite difference satisfies
+  \begin{equation}
+    \Delta^2 f_q(m) := f_q(m+1) - 2 f_q(m) + f_q(m-1)
+    = \begin{cases}
+      4(q-1), & (q-1) \mid m, \\
+      2(q-1), & (q-1) \nmid m,
+    \end{cases}
+    \label{eq:discrete_convex}
+  \end{equation}
+  and hence $\Delta^2 f_q(m) \ge 2(q-1) > 0$ everywhere on $\mathbb{Z}_{\ge 1}$.
+  \item[(b)] \textbf{Exact integer-rounded constant-weight ceiling.} If a $q$-ary $(n, M, d)$ constant-weight-$w$ code exists ($M \ge 2$), let $t := \lfloor Mw/n\rfloor$ and $s := Mw - nt \in \{0, \dots, n-1\}$. Then $M$ must satisfy
+  \begin{equation}
+    (q-1) M(M-1) d \le 2(q-1) M^2 w - \Bigl[(n-s) f_q(t) + s f_q(t+1)\Bigr].
+    \label{eq:disc_johnson}
+  \end{equation}
+  Since $(n-s)f_q(t) + s f_q(t+1) \ge \frac{q}{n}(Mw)^2$ with strict inequality whenever either $n \nmid Mw$ or $(q-1) \nmid t$, condition~\eqref{eq:disc_johnson} is always at least as tight as~\eqref{eq:cont_johnson} and strictly tighter whenever the integer deficit rules out the top integer candidate(s).
+  \item[(c)] \textbf{Integer-rounded unconstrained $q$-ary Plotkin ceiling.} For any unconstrained $q$-ary $(n, M, d)$ code with $r := M \bmod q \in \{0,\dots,q-1\}$,
+  \begin{equation}
+    q M(M-1) d \le n\bigl[(q-1) M^2 - r(q - r)\bigr],
+    \label{eq:disc_plotkin}
+  \end{equation}
+  strictly tightening the continuous $q$-ary Plotkin bound $M \le \lfloor qd / (qd - (q-1)n)\rfloor$ whenever $q \nmid M$ pushes the right-hand side below $qM(M-1)d$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} Write $m = k(q-1) + r$ with $r \in \{0, \dots, q-2\}$. Let $g_q(m) := r(m)(q-1-r(m))$.
+\begin{itemize}
+  \item If $1 \le r \le q-3$, then $r(m\pm 1) = r \pm 1$, so $g_q(m+1) - 2g_q(m) + g_q(m-1) = -2$. Adding $\Delta^2(qm^2) = 2q$ gives $\Delta^2 f_q(m) = 2q - 2 = 2(q-1)$.
+  \item If $r = q-2$ (for $q \ge 3$), then $r(m+1) = 0$ and $r(m-1) = q-3$, so $g_q(m+1) - 2g_q(m) + g_q(m-1) = 0 - 2(q-2) + 2(q-3) = -2$, again giving $\Delta^2 f_q(m) = 2(q-1)$.
+  \item If $r = 0$ (so $(q-1)\mid m$ and $m \ge 1$), then for $q = 2$ we have $r(m) \equiv 0$, $f_2(m) = 2m^2$, and $\Delta^2 f_2(m) = 4 = 4(q-1)$ identically. For $q \ge 3$, $g_q(m) = 0$ while $r(m+1) = 1$ and $r(m-1) = q-2$ both give $g_q = q-2$, so $\Delta^2 g_q(m) = 2(q-2)$ and $\Delta^2 f_q(m) = 2q + 2(q-2) = 4(q-1)$.
+\end{itemize}
+This verifies~\eqref{eq:discrete_convex} for every $q \ge 2$ and $m \ge 1$.
+
+\emph{Part (b).} Let $\mathcal{C} \subset \{0,\dots,q-1\}^n$ be a constant-weight-$w$ code of size $M$ and minimum distance $d$. In coordinate $i \in \{1,\dots,n\}$, let $c_{i,a}$ be the number of codewords with entry $a \in \{0,\dots,q-1\}$, and let $m_i := \sum_{a=1}^{q-1} c_{i,a}$ be the number of nonzero entries, so $c_{i,0} = M - m_i$ and $\sum_{i=1}^n m_i = Mw$. Double-counting ordered pairs of distinct codewords gives
+\[
+  M(M-1) d \le \sum_{x \neq y \in \mathcal{C}} d_H(x,y)
+  = \sum_{i=1}^n \left(M^2 - (M - m_i)^2 - \sum_{a=1}^{q-1} c_{i,a}^2\right)
+  = 2M^2 w - \sum_{i=1}^n \left(m_i^2 + \sum_{a=1}^{q-1} c_{i,a}^2\right).
+\]
+For any fixed integer $m_i \ge 0$ with $m_i = k_i(q-1) + r_i$ ($0 \le r_i < q-1$), the integer sum of squares $\sum_{a=1}^{q-1} c_{i,a}^2$ subject to $\sum_{a=1}^{q-1} c_{i,a} = m_i$ is minimized when $r_i$ counts equal $k_i+1$ and $(q-1-r_i)$ counts equal $k_i$, yielding the exact minimum
+\[
+  \sum_{a=1}^{q-1} c_{i,a}^2 \ge r_i(k_i+1)^2 + (q-1-r_i)k_i^2 = \frac{m_i^2 + r_i(q-1-r_i)}{q-1}.
+\]
+Multiplying by $(q-1)$ gives $(q-1)\bigl(m_i^2 + \sum_{a=1}^{q-1} c_{i,a}^2\bigr) \ge qm_i^2 + r_i(q-1-r_i) = f_q(m_i)$. By strict discrete convexity~\eqref{eq:discrete_convex}, whenever two coordinates satisfy $m_i \ge m_j + 2$, replacing $(m_i, m_j)$ by $(m_i - 1, m_j + 1)$ strictly decreases $f_q(m_i) + f_q(m_j)$. Hence $\sum_{i=1}^n f_q(m_i)$ subject to $\sum_{i=1}^n m_i = Mw$ is minimized uniquely by the balanced partition with $n-s$ entries equal to $t = \lfloor Mw/n\rfloor$ and $s$ entries equal to $t+1$, proving~\eqref{eq:disc_johnson}. Finally, since $f_q(m) \ge q m^2$ (strict iff $(q-1)\nmid m$) and $m \mapsto qm^2$ is strictly convex, $(n-s)f_q(t) + s f_q(t+1) \ge q[(n-s)t^2 + s(t+1)^2] = \frac{q}{n}(Mw)^2 + q s(n-s)/n \ge \frac{q}{n}(Mw)^2$.
+
+\emph{Part (c).} For an unconstrained $q$-ary code, the same integer sum-of-squares minimization across all $q$ symbols in each coordinate gives $\sum_{a=0}^{q-1} c_{i,a}^2 \ge \frac{M^2 + r(q-r)}{q}$ ($r = M \bmod q$), yielding $M(M-1)d \le n\bigl(M^2 - \frac{M^2 + r(q-r)}{q}\bigr)$, which is~\eqref{eq:disc_plotkin}.
+\end{proof}
+
+\section{Polar-Split Variance Identity and Le Cam Bhattacharyya Ceiling}
+\label{sec:polar}
+
+Let $W : \{0,1\} \to \mathcal{Y}$ be an arbitrary binary-input discrete memoryless channel (B-DMC) on a finite output alphabet $\mathcal{Y}$ (no channel symmetry is assumed). Define the output mixture distribution $m(y) := \frac{1}{2}(W(y|0) + W(y|1))$ and the likelihood-bias random variable $\Theta(y) := \frac{W(y|0) - W(y|1)}{W(y|0) + W(y|1)} \in [-1,1]$ (on $\{y : m(y) > 0\}$), with squared bias $U := \Theta^2 \in [0,1]$. Writing expectations $\mathbb{E}[\cdot]$ with respect to $m$, the channel's symmetric mutual information $I(W)$ (in bits), Bhattacharyya parameter $Z(W)$, and Vincze--Le Cam triangular discrimination $\Delta_{\mathrm{LC}}(W) \in [0,1]$ take the unified forms
+\begin{equation}
+  I(W) = \mathbb{E}\!\left[1 - h_2\!\left(\frac{1 + \sqrt{U}}{2}\right)\right], \qquad
+  Z(W) = \mathbb{E}\!\left[\sqrt{1 - U}\right], \qquad
+  \Delta_{\mathrm{LC}}(W) = \mathbb{E}[U],
+  \label{eq:bdmc_rep}
+\end{equation}
+where $h_2(p) = -p\log_2 p - (1-p)\log_2(1-p)$. Under one step of Ar{\i}kan's polar transform~\cite{Arikan2009}, the synthetic channels $W^-(y_1, y_2 | u_1) = \frac{1}{2}\sum_{u_2 \in \{0,1\}} W(y_1|u_1\oplus u_2)W(y_2|u_2)$ and $W^+(y_1, y_2, u_1 | u_2) = \frac{1}{2}W(y_1|u_1\oplus u_2)W(y_2|u_2)$ satisfy exact capacity conservation $I(W^+) + I(W^-) = 2I(W)$.
+
+\begin{theorem}[Polar-Split Variance Identity and Le Cam Minus-Channel Bhattacharyya Ceiling]
+\label{thm:polar}
+Let $W : \{0,1\} \to \mathcal{Y}$ be any B-DMC, let $\mu_k := \mathbb{E}[U^k] \in [0,1]$ for $k \ge 1$ (so $\mu_1 = \Delta_{\mathrm{LC}}(W)$), and define the discrete probability distribution $w_k := \frac{1}{2k(2k-1)\ln 2}$ on $k \in \mathbb{Z}_{\ge 1}$ ($\sum_{k=1}^\infty w_k = 1$).
+\begin{enumerate}
+  \item[(a)] \textbf{Exact polarization-split variance identity.} The one-step mutual-information split satisfies
+  \begin{equation}
+    I(W^+) - I(W^-) = 2 I(W)\bigl(1 - I(W)\bigr) - 2\Var_w(\mu_K),
+    \label{eq:polar_var_id}
+  \end{equation}
+  where $\Var_w(\mu_K) := \sum_{k=1}^\infty w_k(\mu_k - I(W))^2 = I(W^-) - I(W)^2 \ge 0$. In particular, $I(W^+) - I(W^-) \le 2I(W)(1 - I(W))$, with equality if and only if $U \in \{0,1\}$ almost surely (i.e., $W$ is equivalent to a binary erasure channel $\mathrm{BEC}(1-I(W))$).
+  \item[(b)] \textbf{Le Cam polarization lower bounds.} For every B-DMC $W$,
+  \begin{equation}
+    I(W^+) - I(W^-) \ge \max\!\left(2\bigl(1 - \Delta_{\mathrm{LC}}(W)\bigr) I(W),\;\; \frac{\Delta_{\mathrm{LC}}(W)\bigl(1 - \Delta_{\mathrm{LC}}(W)\bigr)}{\ln 2}\right),
+    \label{eq:polar_lb}
+  \end{equation}
+  where the first branch is attained with equality on every $\mathrm{BEC}(\varepsilon)$.
+  \item[(c)] \textbf{Exact Le Cam minus-channel identity and Bhattacharyya ceiling.} The minus channel satisfies $\Delta_{\mathrm{LC}}(W^-) = \Delta_{\mathrm{LC}}(W)^2$ identically and
+  \begin{equation}
+    Z(W^-) \le \sqrt{1 - \Delta_{\mathrm{LC}}(W)^2}.
+    \label{eq:lecam_zminus}
+  \end{equation}
+  Equality holds in~\eqref{eq:lecam_zminus} if and only if $U$ is constant almost surely (in particular, on every $\mathrm{BSC}(p)$, where $Z(W^-) = Z\sqrt{2 - Z^2}$). Whenever $\Delta_{\mathrm{LC}}(W) > \sqrt{1 - (2Z - Z^2)^2}$,~\eqref{eq:lecam_zminus} strictly tightens Ar{\i}kan's ceiling $Z(W^-) \le 2Z(W) - Z(W)^2$, achieving an exact gain approaching $\sqrt{2} \approx 1.4142\times$ on high-SNR BSCs as $p \to 0^+$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Because $W(y|0) = m(y)(1 + \Theta(y))$ and $W(y|1) = m(y)(1 - \Theta(y))$, direct expansion of $W^-(y_1, y_2 | u_1)$ gives
+\begin{align*}
+  W^-(y_1, y_2 | 0) &= \tfrac{1}{2}m(y_1)m(y_2)\bigl[(1+\Theta_1)(1+\Theta_2) + (1-\Theta_1)(1-\Theta_2)\bigr] = m(y_1)m(y_2)(1 + \Theta_1\Theta_2), \\
+  W^-(y_1, y_2 | 1) &= \tfrac{1}{2}m(y_1)m(y_2)\bigl[(1-\Theta_1)(1+\Theta_2) + (1+\Theta_1)(1-\Theta_2)\bigr] = m(y_1)m(y_2)(1 - \Theta_1\Theta_2),
+\end{align*}
+where $(\Theta_1, \Theta_2)$ are independent copies of $\Theta$ under $m \otimes m$. Thus the output mixture of $W^-$ is $m \otimes m$ and its squared likelihood bias is $U^- = U_1 U_2$ with independent $U_1, U_2 \sim U$.
+
+For~\emph{Part (a)}, the Maclaurin series $1 - h_2\bigl(\frac{1+x}{2}\bigr) = \frac{1}{\ln 2}\sum_{k=1}^\infty \frac{x^{2k}}{2k(2k-1)}$ has strictly positive terms and converges uniformly on $[-1, 1]$ (at $x = \pm 1$, $\sum_{k=1}^\infty \frac{1}{2k(2k-1)} = \sum_{k=1}^\infty(\frac{1}{2k-1} - \frac{1}{2k}) = \ln 2$). Thus $w_k = [2k(2k-1)\ln 2]^{-1}$ is a valid probability law on $\mathbb{Z}_{\ge 1}$, and Tonelli's theorem yields
+\[
+  I(W) = \sum_{k=1}^\infty w_k \mathbb{E}[U^k] = \sum_{k=1}^\infty w_k \mu_k, \qquad
+  I(W^-) = \sum_{k=1}^\infty w_k \mathbb{E}[(U_1 U_2)^k] = \sum_{k=1}^\infty w_k \mu_k^2.
+\]
+Using $I(W^+) - I(W^-) = 2(I(W) - I(W^-))$, we obtain
+\begin{align*}
+  I(W^+) - I(W^-) &= 2\sum_{k=1}^\infty w_k(\mu_k - \mu_k^2) \\
+  &= 2 I(W)(1 - I(W)) - 2\left(\sum_{k=1}^\infty w_k \mu_k^2 - I(W)^2\right)
+  = 2I(W)(1 - I(W)) - 2\Var_w(\mu_K).
+\end{align*}
+Equality $\Var_w(\mu_K) = 0$ holds iff $\mu_k$ is constant in $k$, in particular $\mu_1 = \mu_2 \iff \mathbb{E}[U(1-U)] = 0 \iff U \in \{0,1\}$ almost surely (a BEC up to sufficient-statistic relabeling).
+
+For~\emph{Part (b)}, since $U \in [0,1]$, we have $0 \le \mu_k \le \mu_1 = \Delta_{\mathrm{LC}}(W) \le 1$ for all $k \ge 1$. Therefore $1 - \mu_k \ge 1 - \Delta_{\mathrm{LC}}(W)$, giving $I(W^+) - I(W^-) = 2\sum_{k=1}^\infty w_k \mu_k(1 - \mu_k) \ge 2(1 - \Delta_{\mathrm{LC}}(W))\sum_{k=1}^\infty w_k \mu_k = 2(1-\Delta_{\mathrm{LC}}(W))I(W)$. Retaining only the $k=1$ term ($w_1 = \frac{1}{2\ln 2}$) gives the second lower bound $\frac{\Delta_{\mathrm{LC}}(W)(1 - \Delta_{\mathrm{LC}}(W))}{\ln 2}$.
+
+For~\emph{Part (c)}, $\Delta_{\mathrm{LC}}(W^-) = \mathbb{E}[U_1 U_2] = (\mathbb{E}[U])^2 = \Delta_{\mathrm{LC}}(W)^2$. By strict concavity of $x \mapsto \sqrt{1-x}$ on $[0,1]$ and Jensen's inequality,
+\[
+  Z(W^-) = \mathbb{E}\!\left[\sqrt{1 - U_1 U_2}\right] \le \sqrt{1 - \mathbb{E}[U_1 U_2]} = \sqrt{1 - \Delta_{\mathrm{LC}}(W)^2},
+\]
+with equality iff $U_1 U_2$ is constant almost surely, which for independent identically distributed $U_1, U_2 \ge 0$ holds iff $U$ is constant almost surely. On $\mathrm{BSC}(p)$, $U \equiv (1-2p)^2 = 1 - Z^2$, so~\eqref{eq:lecam_zminus} yields $Z(W^-) = \sqrt{1 - (1-Z^2)^2} = Z\sqrt{2 - Z^2}$, whereas Ar{\i}kan's bound gives $2Z - Z^2$; the ratio $(2Z - Z^2)/(Z\sqrt{2-Z^2}) = (2-Z)/\sqrt{2-Z^2} \to \sqrt{2}$ as $Z \to 0^+$.
+\end{proof}
+
+\section{$k$-Stage Heavy-Prefix Huffman Redundancy Sandwiches}
+\label{sec:huffman}
+
+Let $p = (p_1, \dots, p_m)$ be a discrete probability distribution with $p_1 \ge p_2 \ge \dots \ge p_m > 0$ ($m \ge 2$), Shannon entropy $H(p) = -\sum_{i=1}^m p_i\log_2 p_i$, optimal binary Huffman average codeword length $L^*(p)$, and redundancy $R(p) := L^*(p) - H(p) \in [0, 1)$. Gallager~\cite{Gallager1978} established the classical upper bounds $R(p) \le p_1 + \sigma_0$ with $\sigma_0 := 1 - \log_2 e + \log_2(\log_2 e) \approx 0.0860713$, and $R(p) \le 2 - p_1 - h_2(p_1)$ when $p_1 \ge 1/2$. We generalize single-symbol peeling to arbitrary heavy prefixes.
+
+\begin{theorem}[Exact $k$-Stage Heavy-Prefix Huffman Redundancy Sandwich]
+\label{thm:huffman}
+Let $p_1 \ge p_2 \ge \dots \ge p_m > 0$ ($m \ge 2$) satisfy $\sum_{i=1}^m p_i = 1$, and define the tail masses $S_j := \sum_{i=j}^m p_i$ ($1 \le j \le m$, $S_1 = 1$). Let $k \in \{0, 1, \dots, m-1\}$ be the maximal integer such that $p_j \ge S_{j+1}$ (equivalently $p_j / S_j \ge 1/2$) for all $1 \le j \le k$.
+\begin{enumerate}
+  \item[(a)] \textbf{Exact $k$-stage decomposition.} Writing $p^{(k+1)} := \bigl(\frac{p_{k+1}}{S_{k+1}}, \dots, \frac{p_m}{S_{k+1}}\bigr)$ for the normalized residual tail, the optimal Huffman length and redundancy decompose identically as
+  \begin{equation}
+    L^*(p) = \sum_{j=1}^k S_j + S_{k+1} L^*\!\bigl(p^{(k+1)}\bigr), \qquad
+    R(p) = \sum_{j=1}^k S_j\left[1 - h_2\!\left(\frac{p_j}{S_j}\right)\right] + S_{k+1} R\!\bigl(p^{(k+1)}\bigr).
+    \label{eq:huff_decomp}
+  \end{equation}
+  \item[(b)] \textbf{Two-sided redundancy sandwich.} Defining $B_k(p) := \sum_{j=1}^k S_j\bigl[1 - h_2(p_j/S_j)\bigr]$,
+  \begin{equation}
+    B_k(p) \le R(p) \le \begin{cases}
+      B_k(p) + p_{k+1} + \sigma_0 S_{k+1}, & k \le m - 2, \\
+      B_{m-1}(p), & k = m - 1.
+    \end{cases}
+    \label{eq:huff_sandwich}
+  \end{equation}
+  In particular, whenever $p$ is super-dyadic ($p_j \ge S_{j+1}$ for all $1 \le j \le m-1$, e.g., any truncated geometric distribution $p_j \propto r^{j-1}$ with $r \le 1/2$), the sandwich collapses to zero width and evaluates $R(p) = B_{m-1}(p)$ exactly.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We first prove by induction on $k$ that there exists an optimal binary Huffman tree in which symbol $j$ lies at depth $j$ for each $1 \le j \le k$, with the remaining symbols $\{k+1, \dots, m\}$ forming an optimal Huffman subtree for $p^{(k+1)}$ rooted at depth $k$. The base case $k=0$ is vacuous. For $k \ge 1$, since $p_1 \ge S_2 = \sum_{i=2}^m p_i$, run Huffman's bottom-up merging algorithm on $\{1,\dots,m\}$ with the tie-breaking rule that whenever symbol $1$ ties with another node of weight $S_2$, we merge the non-symbol-$1$ nodes first (which preserves optimality). Before the final step, every merged subtree formed strictly within $\{2,\dots,m\}$ has total weight at most $S_2 \le p_1$, so symbol $1$ is never merged until the final root merge combining $\{1\}$ with the complete optimal Huffman tree on $\{2,\dots,m\}$. Thus symbol $1$ receives codeword length $1$, and every symbol in $\{2,\dots,m\}$ has its depth increased by $1$ relative to an optimal tree for $p^{(2)}$:
+\[
+  L^*(p) = p_1\cdot 1 + S_2\bigl(1 + L^*(p^{(2)})\bigr) = S_1 + S_2 L^*(p^{(2)}).
+\]
+By the chain rule of Shannon entropy, $H(p) = h_2(p_1) + S_2 H(p^{(2)})$, so $R(p) = S_1[1 - h_2(p_1/S_1)] + S_2 R(p^{(2)})$. Because the normalized tail $p^{(2)}$ satisfies $p^{(2)}_j = p_j / S_2 \ge S_{j+1}/S_2$ for $j = 2, \dots, k$, applying the induction hypothesis $k-1$ more times establishes~\eqref{eq:huff_decomp}.
+
+For~\emph{Part (b)}, if $k = m-1$ then $p^{(m)} = (1)$ has $R(p^{(m)}) = 0$, giving $R(p) = B_{m-1}(p)$ identically. If $k \le m-2$, then $0 \le R(p^{(k+1)}) \le p^{(k+1)}_1 + \sigma_0 = \frac{p_{k+1}}{S_{k+1}} + \sigma_0$ by Shannon's source coding theorem and Gallager's theorem~\cite{Gallager1978}; multiplying by $S_{k+1}$ and adding $B_k(p)$ gives~\eqref{eq:huff_sandwich}. For a truncated geometric distribution $p_j = c r^{j-1}$ ($1 \le j \le m$) with $0 < r \le 1/2$, we have $S_{j+1} = c r^j \frac{1-r^{m-j}}{1-r} < c r^j \frac{1}{1-r} \le c r^{j-1} = p_j$ for every $1 \le j \le m-1$, hence $k = m-1$.
+\end{proof}
+
+\section{Deterministic Numerical Verification and Benchmarks}
+\label{sec:experiments}
+
+All four theorems were verified in a deterministic Python suite (\texttt{SEED = 20261600}) passing four automated \texttt{pytest} modules with zero violations across exhaustive small-parameter grids, $1{,}335$ coding-theory parameter tuples, $500$ random B-DMCs, and $2{,}000$ random source distributions. Figures~\ref{fig:fig1}--\ref{fig:fig2} and Table~\ref{tab:summary} summarize the empirical dominance over classical baselines.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_hamming_and_polar.pdf}
+  \caption{(a) Non-asymptotic Gilbert--Varshamov gain factor of Theorem~\ref{thm:hamming}(c) over the textbook entropy bound $q^{n(1-H_q(\theta))}$ at $\theta = 0.20$ for $q \in \{2, 3, 4\}$, displaying the $\Theta(\sqrt{n})$ growth ($16.85\times$--$20.56\times$ at $n=500$). (b) Minus-channel Bhattacharyya ceiling $Z(W^-) \le \sqrt{1 - \Delta_{\mathrm{LC}}(W)^2}$ (Theorem~\ref{thm:polar}(c), exact on $\mathrm{BSC}(p)$) versus Ar{\i}kan's bound $2Z - Z^2$, achieving up to $\sqrt{2}\times$ tightening as $p \to 0^+$.}
+  \label{fig:fig1}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_polar_split_and_huffman.pdf}
+  \caption{(a) Exact polarization-split variance sandwich $2(1-\Delta_{\mathrm{LC}})I \le I(W^+)-I(W^-) = 2I(1-I)-2\Var_w(\mu_K) \le 2I(1-I)$ (Theorem~\ref{thm:polar}(a)--(b)) across $\mathrm{BSC}(p)$. (b) Logarithmic comparison of Theorem~\ref{thm:huffman}'s $k$-stage heavy-prefix upper bound against Gallager's $p_1 + \sigma_0$ and $2 - p_1 - h_2(p_1)$ bounds across two super-dyadic truncated geometric sources (zero sandwich width) and two mixed heavy-prefix + uniform-tail sources ($15.0\times$--$49.5\times$ tighter than Gallager's $p_1 \ge 1/2$ ceiling).}
+  \label{fig:fig2}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Quantitative dominance of Theorems~\ref{thm:hamming}--\ref{thm:huffman} over classical baselines (\texttt{SEED = 20261600}; zero violations across all exhaustive and randomized tests).}
+\label{tab:summary}
+\vspace{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{Theorem / Setting} & \textbf{Benchmark Configuration} & \textbf{Classical Baseline} & \textbf{Our Sharp Bound} & \textbf{Gain / Reduction} \\
+\midrule
+Thm.~\ref{thm:hamming} (Hamming Ball / GV) & $q=2, n=500, t=100$ (ratio width $0.037\%$) & $2^{n H_2(0.2)}$ (entropy) & $[1.3304, 1.3309]\,T_{100}$ & $16.85\times$ GV gain \\
+Thm.~\ref{thm:hamming} (Hamming Ball / GV) & $q=4, n=1000, t=250$ (ratio width $0.001\%$) & $4^{n H_4(0.25)}$ (entropy) & $[1.12472, 1.12473]\,T_{250}$ & $30.52\times$ GV gain \\
+Thm.~\ref{thm:johnson}(b) (Constant-Weight) & $A_5(14, 12, 7)$ / $A_5(14, 9, 5)$ ($w \ge 3$) & $M \le 5$ / $M \le 7$ (cont.\ J.) & $M \le 2$ / $M \le 4$ & $-60.0\%$ / $-42.9\%$ \\
+Thm.~\ref{thm:johnson}(b) (Constant-Weight) & $A_5(13, 4, 2)$ ($526/1032$ tuples improved) & $M \le 10$ (cont.\ J.) & $M \le 6$ (exact!) & $-40.0\%$ ($-4$ words) \\
+Thm.~\ref{thm:johnson}(c) ($q$-ary Plotkin) & $A_7(14, 13)$ ($118/303$ tuples improved) & $M \le 13$ (cont.\ P.) & $M \le 10$ & $-23.1\%$ ($-3$ words) \\
+Thm.~\ref{thm:polar}(c) (Polar $Z(W^-)$) & $\mathrm{BSC}(0.005)$ / $\mathrm{BSC}(0.01)$ & $0.2622$ / $0.3584$ (Ar{\i}kan) & $0.1985$ / $0.2786$ (exact) & $1.321\times$ / $1.286\times$ ($\to\sqrt{2}\times$) \\
+Thm.~\ref{thm:huffman} (Super-Dyadic Huff.) & Trunc.\ $\mathrm{Geom}(0.45)$, $m=10$ ($k=9$) & $0.4571$ (Gall.\ $p_1 \ge \frac{1}{2}$) & $[0.01373, 0.01373]$ (exact!) & $33.29\times$ ($46.34\times$ vs.\ $p_1+\sigma_0$) \\
+Thm.~\ref{thm:huffman} (Mixed Heavy-Prefix) & $k=5$ heavy prefix $+$ uniform-$10$ ($m=15$) & $0.4812$ (Gall.\ $p_1 \ge \frac{1}{2}$) & $[0.00600, 0.00972]$ ($R=0.00756$) & $49.50\times$ ($62.35\times$ vs.\ $p_1+\sigma_0$) \\
+Thm.~\ref{thm:huffman} (Mixed Heavy-Prefix) & $k=3$ heavy prefix $+$ uniform-$9$ ($m=12$) & $0.4572$ (Gall.\ $p_1 \ge \frac{1}{2}$) & $[0.01269, 0.03043]$ ($R=0.01739$) & $15.02\times$ ($20.90\times$ vs.\ $p_1+\sigma_0$) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Key verification diagnostics confirm all analytical claims:
+\begin{itemize}
+  \item \textbf{Theorem~\ref{thm:hamming}:} Zero violations across all $q \in \{2,3,4,5\}$, $6 \le n \le 44$, and $1 \le t < \frac{q-1}{q}n$. At $(q,n,t) = (2,500,100)$, $V_2(500,100)/T_{100} = 1.330418$ lies inside $[1.330370, 1.330856]$ (width $0.0365\%$), giving $16.85\times$ GV tightening; at $(q,n,t) = (4,1000,250)$, $V_4(1000,250)/T_{250} = 1.124720$ lies inside $[1.124719, 1.124730]$ (width $0.0010\%$), giving $30.52\times$ GV tightening.
+  \item \textbf{Theorem~\ref{thm:johnson}:} Strict discrete convexity $\Delta^2 f_q(m) \ge 2(q-1)$ holds across all $q \in [2,12], m \in [1,199]$. Across $1{,}032$ constant-weight parameter tuples ($q \in \{2,3,4,5\}$, $4 \le n \le 14$, $2 \le c_{\mathrm{cont}} \le 100$),~\eqref{eq:disc_johnson} strictly improves~\eqref{eq:cont_johnson} on $526$ tuples ($51.0\%$), including weight-$7$ ($A_5(14,12,7): 5 \to 2$), weight-$5$ ($A_5(14,9,5): 7 \to 4$), and weight-$2$ ($A_5(13,4,2): 10 \to 6$, matching $\lfloor 13/2\rfloor = 6$ exactly). Across $303$ unconstrained $q$-ary Plotkin tuples ($q \in \{3,4,5,7\}$),~\eqref{eq:disc_plotkin} strictly improves continuous Plotkin on $118$ tuples ($38.9\%$).
+  \item \textbf{Theorem~\ref{thm:polar}:} Across $500$ random B-DMCs ($|\mathcal{Y}| \in [2,12]$),~\eqref{eq:polar_var_id} holds to machine precision ($< 10^{-13}$) with $0$ violations of~\eqref{eq:polar_lb}--\eqref{eq:lecam_zminus}. On $\mathrm{BEC}(0.5)$, $\Var_w(\mu_K) = 0$ identically; on a mixed three-output channel ($m = (0.2, 0.5, 0.3)$, $\theta = (0, 0.8, 1)$), $I(W) = 0.5655$, $\Delta_{\mathrm{LC}} = 0.6200$, $I(W^+) - I(W^-) = 0.4724$ lies strictly inside $[0.4298, 0.4914]$.
+  \item \textbf{Theorem~\ref{thm:huffman}:} Zero violations across $2{,}000$ random distributions (Dirichlet, geometric, and heavy-prefix mixtures). On truncated $\mathrm{Geom}(0.45)$ ($m=10$, $k=9$), $R_{\mathrm{lb}} = R_{\mathrm{exact}} = R_{\mathrm{ub}} = 0.01373$ ($33.29\times$ tighter than Gallager's $0.45709$). On the $k=5$ mixture with heavy prefix $(0.52, 0.26, 0.12, 0.055, 0.025)$ and $10$ uniform tail symbols of total mass $0.02$, we obtain $R_{\mathrm{exact}} = 0.00756 \in [0.00600, 0.00972]$ ($49.50\times$ tighter than Gallager's $0.48115$).
+\end{itemize}
+
+\section{Scope, Crossover Regimes, and Concluding Remarks}
+\label{sec:scope}
+
+Each theorem operates within well-defined structural boundaries:
+\begin{enumerate}
+  \item \textbf{Boundary regime $t \approx \frac{q-1}{q}n$ (Theorem~\ref{thm:hamming}).} As $\theta \uparrow \frac{q-1}{q}$, $\alpha = (n-t) - \frac{t}{q-1} \to 0^+$, so the quadratic Taylor remainder $tq/[(q-1)^2\alpha^2]$ grows and the trivial $1+r_0$ branch activates. In the central limit regime $t = \frac{q-1}{q}n - O(\sqrt{n})$, Berry--Esseen / Gaussian approximations become the natural complement to Theorem~\ref{thm:hamming}.
+  \item \textbf{Linear programming and Delsarte bounds (Theorem~\ref{thm:johnson}).} Theorem~\ref{thm:johnson} sharpens the closed-form $O(1)$-computable Johnson and Plotkin bounds using exact discrete convexity. Stronger numerical upper bounds on specific $(q,n,d,w)$ instances can be obtained via Delsarte's linear programming / semidefinite programming hierarchies~\cite{AgrellVardyZeger2000} at higher computational cost.
+  \item \textbf{Erasure-dominated vs.\ concentrated-bias crossover (Theorem~\ref{thm:polar}).} On erasure-dominated channels such as $\mathrm{BEC}(\varepsilon)$ (or the mixed channel above, where $2Z - Z^2 = 0.7500 < \sqrt{1-\Delta_{\mathrm{LC}}^2} = 0.7846$), $\Delta_{\mathrm{LC}} = 1-\varepsilon$ is smaller than $\sqrt{1-(2Z-Z^2)^2}$, so Ar{\i}kan's $2Z-Z^2$ remains sharper; combining both into $Z(W^-) \le \min\bigl(2Z-Z^2, \sqrt{1-\Delta_{\mathrm{LC}}^2}\bigr)$ achieves the strict best of both regimes. Extending~\eqref{eq:polar_var_id} to $q$-ary polar kernels over $\mathbb{F}_q$ via Fourier bias moments is a promising follow-up.
+  \item \textbf{Flat sources with $p_1 < 1/2$ (Theorem~\ref{thm:huffman}).} When $p_1 < 1/2$, the heavy-prefix length is $k = 0$ and Theorem~\ref{thm:huffman} reduces directly to Gallager's bound $R(p) \le p_1 + \sigma_0$. Sharpness in the flat-source regime $p_1 < 1/2$ requires finer dyadic-proximity bounds~\cite{CapocelliDeSantis1989}.
+\end{enumerate}
+
+\section*{Reproducibility and Code Availability}
+The complete verification suite (comprising \texttt{coding\_info\_suite.py}, \texttt{tests/test\_coding\_info.py}, \texttt{generate\_figures.py}, and \texttt{results.json}) is publicly available under the MIT License at \url{https://github.com/lluiseriksson/coding-discrete-information-geometry}.
+
+\begin{thebibliography}{10}
+
+\bibitem{AgrellVardyZeger2000}
+E.~Agrell, A.~Vardy, and K.~Zeger, ``Upper bounds for constant-weight codes,'' \emph{IEEE Transactions on Information Theory}, vol.~46, no.~7, pp.~2373--2395, 2000.
+
+\bibitem{AlsanTelatar2014}
+M.~Alsan and E.~Telatar, ``A simple proof of polarization and polarization for non-stationary channels,'' in \emph{Proceedings of the IEEE International Symposium on Information Theory (ISIT)}, pp.~301--305, 2014.
+
+\bibitem{Arikan2009}
+E.~Ar{\i}kan, ``Channel polarization: A method for constructing capacity-achieving codes for symmetric binary-input memoryless channels,'' \emph{IEEE Transactions on Information Theory}, vol.~55, no.~7, pp.~3051--3073, 2009.
+
+\bibitem{CapocelliDeSantis1989}
+R.~M.~Capocelli and A.~De~Santis, ``Tight upper bounds on the redundancy of Huffman codes,'' \emph{IEEE Transactions on Information Theory}, vol.~35, no.~5, pp.~1084--1091, 1989.
+
+\bibitem{Gallager1978}
+R.~G.~Gallager, ``Variations on a theme by Huffman,'' \emph{IEEE Transactions on Information Theory}, vol.~24, no.~6, pp.~668--674, 1978.
+
+\bibitem{Johnson1962}
+S.~M.~Johnson, ``A new upper bound for error-correcting codes,'' \emph{IRE Transactions on Information Theory}, vol.~8, no.~3, pp.~203--207, 1962.
+
+\bibitem{MacWilliamsSloane1977}
+F.~J.~MacWilliams and N.~J.~A.~Sloane, \emph{The Theory of Error-Correcting Codes}, North-Holland, Amsterdam, 1977.
+
+\bibitem{Plotkin1960}
+M.~Plotkin, ``Binary codes with specified minimum distance,'' \emph{IRE Transactions on Information Theory}, vol.~6, no.~4, pp.~445--450, 1960.
+
+\bibitem{Robbins1955}
+H.~Robbins, ``A remark on Stirling's formula,'' \emph{The American Mathematical Monthly}, vol.~62, no.~1, pp.~26--29, 1955.
+
+\bibitem{Roth2006}
+R.~M.~Roth, \emph{Introduction to Coding Theory}, Cambridge University Press, Cambridge, 2006.
+
+\end{thebibliography}
+
+\end{document}
