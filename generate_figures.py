@@ -103,7 +103,7 @@ def make_figures() -> None:
     ax1.set_xlabel(r"BSC crossover probability $p$")
     ax1.set_ylabel(r"Polarization split $I(W^+) - I(W^-)$ (bits)")
     ax1.set_title(r"(a) Exact polarization-split variance sandwich on $\mathrm{BSC}(p)$")
-    ax1.legend(loc="upper right", frameon=True, framealpha=0.92)
+    ax1.legend(loc="upper right", frameon=True, framealpha=0.92, borderpad=0.6, handlelength=2.0)
     ax1.grid(True, alpha=0.25)
 
     # Panel (b): Grouped bar comparison on 4 benchmark distributions (log scale)
@@ -126,7 +126,7 @@ def make_figures() -> None:
     ax2.set_xticks(x)
     ax2.set_xticklabels(labels, fontsize=8.0)
     ax2.set_ylabel("Redundancy $R(p) = L^*(p) - H(p)$ (bits)")
-    ax2.set_title(r"(b) Heavy-prefix Huffman peeling vs.\ Gallager (1978)")
+    ax2.set_title("(b) Heavy-prefix Huffman peeling vs. Gallager (1978)")
     ax2.set_ylim(3e-3, 1.2)
     ax2.legend(loc="upper right", ncol=2, frameon=True, framealpha=0.92, fontsize=7.3)
     ax2.grid(True, axis="y", which="both", alpha=0.22)
