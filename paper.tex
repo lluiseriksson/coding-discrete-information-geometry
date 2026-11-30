@@ -96,7 +96,7 @@ Let $q \ge 2$, $n \ge 2$, and $1 \le t < \frac{q-1}{q}n$ with $\theta = t/n$.
     > \frac{\sqrt{2\pi n\theta'(1-\theta')}}{1 + r_0'\frac{1-(r_1')^{d-1}}{1-r_1'}}\,q^{n(1 - H_q(\theta'))},
     \label{eq:gv_sharp}
   \end{equation}
-  improving the textbook entropy Gilbert--Varshamov bound $q^{n(1-H_q(\theta'))}$ by a factor $\Theta(\sqrt{n})$ whenever $\theta'$ is bounded away from $0$ and $(q-1)/q$, while the sphere-packing ceiling $A_q(n, 2t+1) \le q^n / V_q(n,t)$ improves the single-shell bound $q^n/T_t$ by the factor on the left of~\eqref{eq:ratio_sandwich}.
+  improving the textbook entropy Gilbert--Varshamov bound $q^{n(1-H_q(\theta'))}$ by a factor $\Theta(\sqrt{n})$ (combining Robbins' factorial bound on the boundary shell $T_t$ with the Euler ball-to-shell enclosure in~\eqref{eq:ratio_sandwich}) whenever $\theta'$ is bounded away from $0$ and $(q-1)/q$, while the sphere-packing ceiling $A_q(n, 2t+1) \le q^n / V_q(n,t)$ improves the single-shell bound $q^n/T_t$ by the factor on the left of~\eqref{eq:ratio_sandwich}.
 \end{enumerate}
 \end{theorem}
 
@@ -169,13 +169,13 @@ For $q \ge 2$ and $m \in \mathbb{Z}_{\ge 0}$, define the integer-rounded column-
     (q-1) M(M-1) d \le 2(q-1) M^2 w - \Bigl[(n-s) f_q(t) + s f_q(t+1)\Bigr].
     \label{eq:disc_johnson}
   \end{equation}
-  Since $(n-s)f_q(t) + s f_q(t+1) \ge \frac{q}{n}(Mw)^2$ with strict inequality whenever either $n \nmid Mw$ or $(q-1) \nmid t$, condition~\eqref{eq:disc_johnson} is always at least as tight as~\eqref{eq:cont_johnson}. Moreover, because any subcode of a valid $(n,M,d)$ constant-weight-$w$ code inherits parameters $(n, M', d, w)$ for every $2 \le M' \le M$, the existence of any integer $M_0 \ge 2$ violating~\eqref{eq:disc_johnson} implies $A_q(n,d,w) \le M_0 - 1$; equivalently, $A_q(n,d,w)$ is bounded above by the largest integer $M \le M_{\mathrm{cont}}$ such that every $M' \in \{2,\dots,M\}$ satisfies~\eqref{eq:disc_johnson}.
+  Since $(n-s)f_q(t) + s f_q(t+1) \ge \frac{q}{n}(Mw)^2$ with strict inequality whenever either $n \nmid Mw$ or $(q-1) \nmid t$, condition~\eqref{eq:disc_johnson} is always at least as tight as~\eqref{eq:cont_johnson}. Moreover, because any subcode of a valid $(n,M,d)$ constant-weight-$w$ code inherits parameters $(n, M', d, w)$ for every $2 \le M' \le M$, the existence of any integer $M_0 \ge 2$ violating~\eqref{eq:disc_johnson} implies $A_q(n,d,w) \le M_0 - 1$; equivalently, whenever $nd - 2nw + \frac{q}{q-1}w^2 > 0$, $A_q(n,d,w)$ is bounded above by the largest integer $M \le M_{\mathrm{cont}}$ such that every $M' \in \{2,\dots,M\}$ satisfies~\eqref{eq:disc_johnson}.
   \item[(c)] \textbf{Integer-rounded unconstrained $q$-ary Plotkin ceiling.} For any unconstrained $q$-ary $(n, M, d)$ code with $r := M \bmod q \in \{0,\dots,q-1\}$,
   \begin{equation}
     q M(M-1) d \le n\bigl[(q-1) M^2 - r(q - r)\bigr],
     \label{eq:disc_plotkin}
   \end{equation}
-  and by the same hereditary subcode property, any $M_0$ violating~\eqref{eq:disc_plotkin} certifies $A_q(n,d) \le M_0 - 1$, strictly tightening the continuous $q$-ary Plotkin bound $M \le \lfloor qd / (qd - (q-1)n)\rfloor$ whenever $q \nmid M$ pushes the right-hand side below $qM(M-1)d$.
+  and by the same hereditary subcode property, any $M_0$ violating~\eqref{eq:disc_plotkin} certifies $A_q(n,d) \le M_0 - 1$; in particular, whenever $qd > (q-1)n$, this strictly tightens the continuous $q$-ary Plotkin bound $M \le \lfloor qd / (qd - (q-1)n)\rfloor$ whenever $q \nmid M$ pushes the right-hand side below $qM(M-1)d$.
 \end{enumerate}
 \end{theorem}
 
@@ -206,7 +206,7 @@ Multiplying by $(q-1)$ gives $(q-1)\bigl(m_i^2 + \sum_{a=1}^{q-1} c_{i,a}^2\bigr
 \section{Polar-Split Variance Identity and Le Cam Bhattacharyya Ceiling}
 \label{sec:polar}
 
-Let $W : \{0,1\} \to \mathcal{Y}$ be an arbitrary binary-input discrete memoryless channel (B-DMC) on a finite output alphabet $\mathcal{Y}$ (no channel symmetry is assumed). Define the output mixture distribution $m(y) := \frac{1}{2}(W(y|0) + W(y|1))$ and the likelihood-bias random variable $\Theta(y) := \frac{W(y|0) - W(y|1)}{W(y|0) + W(y|1)} \in [-1,1]$ (on $\{y : m(y) > 0\}$), with squared bias $U := \Theta^2 \in [0,1]$. Writing expectations $\mathbb{E}[\cdot]$ with respect to $m$, the channel's symmetric mutual information $I(W)$ (in bits), Bhattacharyya parameter $Z(W)$, and Vincze--Le Cam triangular discrimination $\Delta_{\mathrm{LC}}(W) \in [0,1]$ take the unified forms
+Let $W : \{0,1\} \to \mathcal{Y}$ be an arbitrary binary-input discrete memoryless channel (B-DMC) on a finite output alphabet $\mathcal{Y}$ (no channel symmetry is assumed). Define the output mixture distribution $m(y) := \frac{1}{2}(W(y|0) + W(y|1))$ and the likelihood-bias random variable $\Theta(y) := \frac{W(y|0) - W(y|1)}{W(y|0) + W(y|1)} \in [-1,1]$ (on $\{y : m(y) > 0\}$), with squared bias $U := \Theta^2 \in [0,1]$. Writing expectations $\mathbb{E}[\cdot]$ with respect to $m$, the channel's symmetric mutual information $I(W)$ (in bits), Bhattacharyya parameter $Z(W)$, and Vincze--Le Cam triangular discrimination $\Delta_{\mathrm{LC}}(W) \in [0,1]$~\cite{LeCam1986,Topsoe2000} take the unified forms
 \begin{equation}
   I(W) = \mathbb{E}\!\left[1 - h_2\!\left(\frac{1 + \sqrt{U}}{2}\right)\right], \qquad
   Z(W) = \mathbb{E}\!\left[\sqrt{1 - U}\right], \qquad
@@ -393,6 +393,9 @@ R.~G.~Gallager, ``Variations on a theme by Huffman,'' \emph{IEEE Transactions on
 \bibitem{Johnson1962}
 S.~M.~Johnson, ``A new upper bound for error-correcting codes,'' \emph{IRE Transactions on Information Theory}, vol.~8, no.~3, pp.~203--207, 1962.
 
+\bibitem{LeCam1986}
+L.~Le~Cam, \emph{Asymptotic Methods in Statistical Decision Theory}, Springer-Verlag, New York, 1986.
+
 \bibitem{MacWilliamsSloane1977}
 F.~J.~MacWilliams and N.~J.~A.~Sloane, \emph{The Theory of Error-Correcting Codes}, North-Holland, Amsterdam, 1977.
 
@@ -407,6 +410,9 @@ H.~Robbins, ``A remark on Stirling's formula,'' \emph{The American Mathematical 
 
 \bibitem{Roth2006}
 R.~M.~Roth, \emph{Introduction to Coding Theory}, Cambridge University Press, Cambridge, 2006.
+
+\bibitem{Topsoe2000}
+F.~Tops{\o}e, ``Some inequalities for information divergence and related measures of discrimination,'' \emph{IEEE Transactions on Information Theory}, vol.~46, no.~4, pp.~1602--1609, 2000.
 
 \end{thebibliography}
 
